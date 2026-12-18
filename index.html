@@ -3,324 +3,444 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>지갑 오픈 확률 계산기</title>
+<title>굿즈 MD 기획 시뮬레이터</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;
-  --bg:#150c24;--panel:#1f1335;--line:#3a2860;--ink:#f3ecff;--dim:#b3a3d4;
-  --pink:#ff4fd8;--cyan:#5cf2ff;--lime:#d4ff5c;--warn:#ff8a5c}
+:root{color-scheme:dark;--bg:#0a0b10;--pan:#12141c;--pan2:#181b26;--line:#262a3d;--ink:#eef0ff;--mut:#9ca2c4;--pink:#ff2e88;--cyan:#22e4ff;--lime:#b6ff3b;--red:#ff4d5e;--amb:#ffd23f;--num:'Space Grotesk','Noto Sans KR',sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;
-  background-image:radial-gradient(circle at 1px 1px,#2a1c45 1px,transparent 0);background-size:22px 22px}
-h1,h2,.num,.speed{font-family:"Black Han Sans","Pretendard Variable",sans-serif;font-weight:400;letter-spacing:-.01em}
-header,main{max-width:1240px;margin:0 auto;padding:0 20px}
-header{padding-top:28px;padding-bottom:18px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px}
-h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0}
-header p{margin:0;color:var(--dim);max-width:46ch}
-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px;padding-bottom:48px}
-section{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
-h2{font-size:24px;line-height:1.1;margin:0 0 14px}
-fieldset{border:0;margin:0 0 18px;padding:0}
-legend{font-weight:700;margin-bottom:8px;padding:0}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips input{position:absolute;opacity:0;pointer-events:none}
-.chips label{min-height:44px;display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);cursor:pointer;color:var(--dim);font-weight:600;transition:all .15s}
-.chips label:hover{border-color:var(--dim);color:var(--ink)}
-.chips input:checked+label{color:#150c24;background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 18px #5cf2ff66}
-.chips input:focus-visible+label{outline:3px solid var(--pink);outline-offset:2px}
-.save{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-input[type=text]{flex:1 1 200px;font:inherit;font-size:16px;min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:#150c24;color:var(--ink)}
-input[type=text]:focus-visible{outline:3px solid var(--cyan);outline-offset:1px}
-button{font:inherit;cursor:pointer;border-radius:12px;min-height:44px}
-button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
-.add{min-height:48px;padding:0 20px;border:0;background:var(--pink);color:#150c24;font-weight:800;box-shadow:0 0 22px #ff4fd866}
-.add:hover{filter:brightness(1.1)}
-.note{color:var(--dim);font-size:14px;margin:10px 0 0}
-
-/* result */
-#result{display:grid;grid-template-columns:minmax(150px,220px) minmax(0,1fr);gap:8px 22px;align-items:center;position:relative;overflow:hidden}
-#stick{width:100%;height:auto;display:block}
-.num{font-size:clamp(72px,11vw,128px);line-height:.95;transition:color .3s}
-.num small{font-size:.45em}
-.kicker{color:var(--dim);font-weight:600;margin:0}
-.speed{display:inline-block;margin-top:14px;font-size:26px;line-height:1.1;padding:8px 16px;border-radius:12px;border:2px solid currentColor}
-.quote{margin:18px 0 0;padding:16px 18px;border-radius:14px;background:#150c24;border:1px solid var(--line);font-size:17px;font-weight:600}
-.quote cite{display:block;margin-top:6px;font-style:normal;font-weight:500;font-size:14px;color:var(--dim)}
-.factors{grid-column:1/-1;margin-top:10px;display:grid;gap:6px}
-.f{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px;color:var(--dim)}
-.f .bar{height:8px;border-radius:4px;background:#150c24;position:relative;overflow:hidden}
-.f .bar i{position:absolute;top:0;bottom:0;left:50%;border-radius:4px}
-.f b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
-
-/* list */
-#board{grid-column:1/-1}
-.bhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
-.bhead p{margin:0 0 14px;color:var(--dim)}
-ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-li{display:grid;grid-template-columns:2.6em minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:14px 16px;border-radius:16px;background:#150c24;border:1px solid var(--line)}
-li.top{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink),0 0 26px #ff4fd833}
-.rank{font-family:"Black Han Sans",sans-serif;font-size:28px;color:var(--dim);text-align:center}
-li.top .rank{color:var(--pink)}
-.name{font-weight:800;font-size:17px;overflow-wrap:anywhere}
-.meta{color:var(--dim);font-size:14px}
-.votes{grid-column:2/3;height:10px;border-radius:5px;background:var(--panel);overflow:hidden}
-.votes i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--pink));border-radius:5px;transition:width .3s}
-.acts{grid-row:1/3;grid-column:3;display:flex;gap:6px;align-items:center}
-.like{min-width:84px;padding:0 14px;border:1.5px solid var(--pink);background:transparent;color:var(--pink);font-weight:800;font-variant-numeric:tabular-nums}
-.like:hover{background:#ff4fd822}
-.like.pop{animation:pop .35s}
-@keyframes pop{50%{transform:scale(1.15)}}
-.del{width:44px;border:1.5px solid var(--line);background:transparent;color:var(--dim);font-size:20px;line-height:1}
-.del:hover{color:var(--warn);border-color:var(--warn)}
-.empty{padding:28px;text-align:center;color:var(--dim);border:1.5px dashed var(--line);border-radius:16px}
-.tools{display:flex;gap:8px;flex-wrap:wrap}
-.ghost{padding:0 14px;border:1.5px solid var(--line);background:transparent;color:var(--dim);font-weight:600}
-.ghost:hover{color:var(--ink);border-color:var(--dim)}
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--cyan);color:#150c24;font-weight:800;padding:12px 20px;border-radius:999px;transition:all .25s;pointer-events:none;z-index:5}
-#toast.on{opacity:1;transform:translate(-50%,0)}
-
-@media(max-width:880px){main{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){
-  #result{grid-template-columns:minmax(0,1fr)}
-  #stick{max-width:170px;margin:0 auto}
-  .readout{text-align:center}
-  li{grid-template-columns:2em minmax(0,1fr)}
-  .acts{grid-row:auto;grid-column:1/-1;justify-content:flex-end}
-  .votes{grid-column:1/-1}
-}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:max(16px,4vw)}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;font-weight:900;letter-spacing:-.02em}
+h2{font-size:20px;margin:0 0 12px;font-weight:900}
+p{margin:0}
+.mut{color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:6px}
+header{padding-block:24px 16px;background:radial-gradient(900px 300px at 85% -40%,rgba(255,46,136,.22),transparent 70%)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font:700 clamp(22px,3vw,30px)/1.15 var(--num);margin-top:2px;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;padding-block:6px 40px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:18px}
+.f{margin-top:18px}
+.f:first-of-type{margin-top:0}
+.lab{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:15px;margin-bottom:8px}
+.lab output{font:700 16px var(--num);color:var(--cyan)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0}
+.seg span{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--pan2);font-size:15px;font-weight:700;cursor:pointer;color:var(--mut)}
+.seg input:checked+span{border-color:var(--pink);color:#fff;background:rgba(255,46,136,.16);box-shadow:0 0 14px rgba(255,46,136,.35)}
+.seg input:focus-visible+span{outline:2px solid var(--cyan);outline-offset:2px}
+input[type=range]{width:100%;height:30px;accent-color:var(--pink);margin:0}
+input[type=number],input[type=text]{width:100%;font:16px var(--num);color:var(--ink);background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.two label{font-size:13px;color:var(--mut);display:block;margin-bottom:4px}
+details.more{margin-top:20px;border-top:1px solid var(--line);padding-top:6px}
+details summary{cursor:pointer;color:var(--mut);font-weight:700;font-size:14px;min-height:40px;display:flex;align-items:center}
+button{font:700 15px 'Noto Sans KR',sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--pan2);color:var(--ink);cursor:pointer}
+button.p{background:var(--pink);border-color:var(--pink);color:#fff;box-shadow:0 0 18px rgba(255,46,136,.4)}
+button:disabled{opacity:.45;cursor:default}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--pan2);border-radius:14px;padding:5px;margin-bottom:18px}
+.tabs button{border:0;background:transparent;color:var(--mut);min-height:44px;padding:0 6px}
+.tabs button.on{background:var(--pink);color:#fff;box-shadow:0 0 14px rgba(255,46,136,.35)}
+.pane{display:none}.pane.on{display:block}
+.wal{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:640px){.wal{grid-template-columns:minmax(0,1fr)}}
+.gauge{text-align:center}
+.gauge svg{width:100%;max-width:260px;display:block;margin:auto}
+#garc{transition:stroke-dashoffset .7s cubic-bezier(.2,.8,.2,1),stroke .5s}
+.gv{font:700 50px/1 var(--num)}
+.gl{font-weight:700;margin-top:4px}
+.rs{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.rs li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;background:var(--pan2);border-radius:12px;padding:9px 12px}
+.pt{font:700 16px var(--num);text-align:center;border-radius:8px;padding:3px 0}
+.pt.u{color:var(--lime);background:rgba(182,255,59,.1)}.pt.d{color:var(--red);background:rgba(255,77,94,.12)}.pt.z{color:var(--mut);background:rgba(255,255,255,.05)}
+.rs b{font-size:15px}.rs small{display:block;color:var(--mut);font-size:13px;line-height:1.4}
+.rs em{font-style:normal;color:var(--cyan)}
+.wg{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px 18px;padding-bottom:8px}
+.wg .lab{font-weight:500;font-size:13px;margin:8px 0 0}
+.bep{font-size:clamp(19px,2.4vw,24px);font-weight:900;line-height:1.35}
+.bep i{font-style:normal;font-family:var(--num);color:var(--cyan)}
+.track{position:relative;height:32px;background:#0d0f16;border-radius:10px;margin:32px 0 30px;border:1px solid var(--line)}
+.track .fill{position:absolute;inset:0 auto 0 0;border-radius:9px;transition:width .6s cubic-bezier(.2,.8,.2,1),background .4s}
+.mk{position:absolute;top:-6px;bottom:-6px;width:2px;transition:left .6s cubic-bezier(.2,.8,.2,1)}
+.mk span{position:absolute;white-space:nowrap;font-size:13px;font-weight:700;transform:translateX(-50%)}
+#mkb{background:var(--amb)}#mkb span{top:-22px;color:var(--amb)}
+#mke{background:#fff}#mke span{bottom:-22px}
+.fin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.fin{grid-template-columns:minmax(0,1fr)}}
+.fc{background:var(--pan2);border-radius:12px;padding:12px}
+.fc span{font-size:13px;color:var(--mut);display:block}
+.fc b{font:700 21px/1.2 var(--num);white-space:nowrap}
+.fc small{font-size:13px;color:var(--mut);display:block}
+.risk{margin-top:14px;border-radius:14px;padding:14px;border:1px solid}
+.risk b{font-size:18px;font-weight:900;display:block;margin-bottom:2px}
+.risk.s{border-color:var(--lime);background:rgba(182,255,59,.07)}.risk.s b{color:var(--lime)}
+.risk.m{border-color:var(--amb);background:rgba(255,210,63,.07)}.risk.m b{color:var(--amb)}
+.risk.h{border-color:var(--red);background:rgba(255,77,94,.09)}.risk.h b{color:var(--red)}
+.rec{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;background:var(--pan2);border-radius:14px;padding:12px 14px}
+.vtop{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.vtop input{flex:1 1 200px}
+#cal{margin:12px 0;font-size:14px}
+#cal:empty{display:none}
+#cal div{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--pan2);border-radius:12px;padding:10px 12px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.card{background:var(--pan2);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;align-content:start}
+.card h3{margin:0;font-size:16px;overflow-wrap:anywhere}
+.card .sub{font-size:13px;color:var(--mut)}
+.cb{display:grid;grid-template-columns:64px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:14px}
+.cb .b{height:18px;background:#0d0f16;border-radius:6px;overflow:hidden}
+.cb .b i{display:block;height:100%;border-radius:6px;transition:width .6s}
+.cb b{font:700 15px var(--num);text-align:right}
+.vd{font-size:14px;font-weight:700}
+.vb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.vb button.on.y{border-color:var(--lime);color:var(--lime);box-shadow:0 0 12px rgba(182,255,59,.3)}
+.vb button.on.n{border-color:var(--red);color:var(--red)}
+.card .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.card .acts button{font-size:14px;min-height:40px}
+.empty{border:1px dashed var(--line);border-radius:16px;padding:26px;text-align:center;color:var(--mut)}
+.st{font-size:13px;color:var(--mut)}
+.st i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mut);margin-right:6px}
+.st.on i{background:var(--lime);box-shadow:0 0 8px var(--lime)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <h1>지갑 오픈 확률 계산기</h1>
-  <p>굿즈 조합을 고르면 팬들이 결제 버튼을 누를 확률을 예측합니다. 마음에 드는 조합은 후보로 올려 팀 투표에 부치세요.</p>
+ <div class="wrap">
+  <h1>굿즈 MD 기획 시뮬레이터</h1>
+  <p class="mut" style="margin-top:8px">왼쪽에서 굿즈를 고르면 결과가 바로 바뀝니다</p>
+  <div class="kpis">
+   <div class="kpi"><span>지갑 오픈 확률</span><b id="k1">–</b></div>
+   <div class="kpi"><span>본전 판매량</span><b id="k2">–</b></div>
+   <div class="kpi"><span>예상 순수익</span><b id="k3">–</b></div>
+   <div class="kpi"><span>재고 리스크</span><b id="k4">–</b></div>
+  </div>
+ </div>
 </header>
 
-<main>
-  <section id="opts" aria-labelledby="h-opts">
-    <h2 id="h-opts">굿즈 조합하기</h2>
-    <div id="groups"></div>
-    <div class="save">
-      <input type="text" id="cname" placeholder="후보 이름 (비우면 자동으로 지어요)" aria-label="후보 이름" maxlength="40">
-      <button class="add" id="add">후보에 추가</button>
-    </div>
-  </section>
+<div class="wrap grid">
+ <aside class="box" id="setup">
+  <h2>굿즈 고르기</h2>
+  <div class="f"><div class="lab">종류</div><div class="seg" id="typeSeg"></div></div>
+  <div class="f"><div class="lab">랜덤 포토카드</div><div class="seg" id="pcSeg"></div></div>
+  <div class="f"><div class="lab">판매 방식</div><div class="seg" id="saleSeg"></div></div>
+  <div class="f"><div class="lab"><label for="qty">제작 수량</label><output id="qtyO"></output></div><input type="range" id="qty" min="500" max="10000" step="100"></div>
+  <div class="f"><div class="lab"><label for="price">판매가</label><output id="priceO"></output></div><input type="range" id="price" min="10000" max="100000" step="1000"></div>
+  <details class="more">
+   <summary>원가 · 세부 설정</summary>
+   <p class="note">종류를 바꾸면 단가·초기비가 자동으로 채워집니다.</p>
+   <div class="two">
+    <div><label for="cost">기본 제작 단가 (원)</label><input type="number" id="cost" min="0" step="100"></div>
+    <div><label for="fixed">초기 고정비 (원)</label><input type="number" id="fixed" min="0" step="100000"></div>
+    <div><label for="pcCost">포카 장당 단가 (원)</label><input type="number" id="pcCost" min="0" step="10"></div>
+    <div><label for="members">멤버 수</label><input type="number" id="members" min="1" max="30"></div>
+    <div><label for="fans">구매 팬덤 (명)</label><input type="number" id="fans" min="100" step="500"></div>
+    <div><label for="fee">판매 수수료 (%)</label><input type="number" id="fee" min="0" max="60" step="1"></div>
+   </div>
+   <p class="note" id="discO"></p>
+  </details>
+ </aside>
 
-  <section id="result" aria-live="polite" aria-labelledby="h-res">
-    <svg id="stick" viewBox="0 0 200 400" role="img" aria-label="응원봉 게이지">
-      <defs>
-        <linearGradient id="gl" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0" stop-color="#5cf2ff"/><stop offset="1" stop-color="#ff4fd8"/>
-        </linearGradient>
-        <clipPath id="headClip"><path id="headPath" d="M100 214 C40 170 18 132 18 98 C18 58 46 34 76 34 C88 34 96 40 100 48 C104 40 112 34 124 34 C154 34 182 58 182 98 C182 132 160 170 100 214Z"/></clipPath>
-        <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"/></filter>
-      </defs>
-      <use href="#headPath" fill="url(#gl)" filter="url(#blur)" id="halo" opacity=".3"/>
-      <use href="#headPath" fill="#150c24"/>
-      <g clip-path="url(#headClip)"><rect id="fill" x="0" y="214" width="200" height="0" fill="url(#gl)"/></g>
-      <use href="#headPath" fill="none" stroke="#f3ecff" stroke-opacity=".55" stroke-width="3"/>
-      <rect x="78" y="212" width="44" height="22" rx="6" fill="#3a2860"/>
-      <rect x="84" y="232" width="32" height="150" rx="14" fill="#2a1c45" stroke="#3a2860" stroke-width="2"/>
-      <circle cx="100" cy="262" r="7" fill="#150c24" stroke="#5cf2ff" stroke-width="2" id="btn"/>
-      <rect x="92" y="300" width="16" height="56" rx="6" fill="#3a2860"/>
-    </svg>
-    <div class="readout">
-      <h2 id="h-res" class="kicker">팬 지갑 오픈 확률</h2>
-      <div class="num" id="pct">0<small>%</small></div>
-      <div class="speed" id="speed">-</div>
-    </div>
-    <blockquote class="quote" style="grid-column:1/-1">
-      <span id="quote"></span>
-      <cite>MD 팀장 한줄평</cite>
-    </blockquote>
-    <div class="factors" id="factors" aria-label="요소별 영향"></div>
-  </section>
+ <main class="box">
+  <div class="tabs" role="tablist">
+   <button role="tab" data-t="wallet" class="on">지갑 오픈 확률</button>
+   <button role="tab" data-t="finance">손익 계산</button>
+   <button role="tab" data-t="vote">팬 투표</button>
+  </div>
 
-  <section id="board" aria-labelledby="h-board">
-    <div class="bhead">
-      <h2 id="h-board">후보 리스트</h2>
-      <div class="tools">
-        <button class="ghost" id="sortBtn">확률순으로 보기</button>
-        <button class="ghost" id="clear">전체 비우기</button>
-      </div>
+  <div class="pane on" id="p-wallet">
+   <div class="wal">
+    <div class="gauge">
+     <svg viewBox="0 0 220 128" role="img" aria-label="지갑 오픈 확률 게이지">
+      <path d="M20 112 A90 90 0 0 1 200 112" fill="none" stroke="#1d2030" stroke-width="18" stroke-linecap="round"/>
+      <path id="garc" d="M20 112 A90 90 0 0 1 200 112" fill="none" stroke="var(--pink)" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+     </svg>
+     <div style="margin-top:-58px"><div class="gv" id="gv">0%</div><div class="gl" id="gl">–</div></div>
     </div>
-    <p class="note" style="margin:0 0 14px">좋아요를 누를 때마다 1표씩 올라갑니다. 목록과 표는 이 브라우저에 저장돼 새로고침해도 남아요.</p>
-    <ol id="list"></ol>
-  </section>
-</main>
-<div id="toast" role="status"></div>
+    <div>
+     <p class="note" style="margin:0 0 8px" id="gsum"></p>
+     <ul class="rs" id="reasons"></ul>
+    </div>
+   </div>
+   <details class="more" id="wtBox">
+    <summary>점수 기준 바꾸기 (우리 회사 기준)</summary>
+    <div class="wg" id="wg"></div>
+    <button id="wReset">기본값으로</button> <span class="note" id="wNote"></span>
+   </details>
+  </div>
+
+  <div class="pane" id="p-finance">
+   <p class="bep" id="bepT"></p>
+   <div class="track"><div class="fill" id="tf"></div><div class="mk" id="mkb"><span id="mkbT"></span></div><div class="mk" id="mke"><span id="mkeT"></span></div></div>
+   <div class="fin">
+    <div class="fc"><span>개당 제작 단가</span><b id="f1">–</b><small id="f1s"></small></div>
+    <div class="fc"><span>개당 마진</span><b id="f3">–</b><small id="f3s"></small></div>
+    <div class="fc"><span>총 제작비</span><b id="f2">–</b><small id="f2s"></small></div>
+   </div>
+   <div class="risk" id="risk"><b id="rk"></b><p id="rkt"></p></div>
+   <div class="rec"><p id="recT"></p><button id="recB">이 가격 적용</button></div>
+  </div>
+
+  <div class="pane" id="p-vote">
+   <div class="vtop">
+    <input type="text" id="cname" placeholder="후보 이름 (선택)" maxlength="40">
+    <button class="p" id="save">지금 조합 저장</button>
+   </div>
+   <p class="st" id="st"><i></i>연결 중…</p>
+   <div id="cal"></div>
+   <div id="list" style="margin-top:12px"></div>
+  </div>
+ </main>
+</div>
 
 <script>
 {
-const G=[
-  {k:'type',t:'굿즈 종류',o:[
-    {l:'응원봉',v:72},{l:'포토카드 바인더',v:54},{l:'후드티',v:42},{l:'키링 인형',v:60}]},
-  {k:'rand',t:'랜덤 요소',o:[
-    {l:'랜덤 포카 1장',v:10,s:'포카 1장'},{l:'랜덤 포카 2장',v:16,s:'포카 2장'},{l:'미포함',v:0,s:'포카 없음'},{l:'풀세트 확정',v:8,s:'풀세트'}]},
-  {k:'scar',t:'희소성',o:[
-    {l:'상시 판매',v:-6},{l:'기간 한정',v:8},{l:'수량 한정 (선착순 1,000개)',v:15,s:'수량 한정'}]},
-  {k:'price',t:'가격대',o:[
-    {l:'1만 원대',v:12},{l:'3만 원대',v:4},{l:'5만 원대',v:-7},{l:'8만 원대 이상',v:-17,s:'8만 원+'}]}
+const TYPES={
+ stick:{n:'응원봉',cost:18000,fix:9000000,ref:45000,th:'의례적 소비',why:'콘서트 필수템이라 꼭 사야 하는 굿즈'},
+ binder:{n:'포카 바인더',cost:8500,fix:2000000,ref:28000,th:'수집 욕구',why:'모은 포카를 담고 싶은 마음을 자극'},
+ hood:{n:'후드티',cost:21000,fix:2500000,ref:65000,th:'지각 위험',why:'사이즈·취향 걱정으로 망설이게 됨'},
+ key:{n:'키링 인형',cost:6500,fix:3500000,ref:24000,th:'충동구매',why:'싸고 귀여워서 고민 없이 담는 굿즈'}
+};
+const PCS={'0':'없음','1':'1장','2':'2장',full:'풀세트'};
+const SALES={always:'상시',period:'기간 한정',limited:'수량 한정'};
+const WDEF=[
+ ['base','기본 점수',38,0,60],
+ ['t_stick','응원봉',16,-10,30],['t_binder','포카 바인더',7,-10,30],['t_hood','후드티',3,-10,30],['t_key','키링 인형',11,-10,30],
+ ['pc0','포카 없음',0,-15,15],['pc1','포카 1장',6,-10,20],['pc2','포카 2장',9,-10,25],['pcf','포카 풀세트',8,-10,25],
+ ['s_always','상시 판매',-4,-20,10],['s_period','기간 한정',7,-10,20],['s_limit','수량 한정',12,-10,30],
+ ['dilute','한정인데 물량 많음 (최대)',-8,-25,0],
+ ['elast','기준가보다 10% 비쌀 때마다',-3,-10,0],['cheap','기준가보다 10% 쌀 때마다',2,0,8],
+ ['resist','5만 원 이상',-8,-25,0],['charm','x만 9천 원 가격',2,0,8],
+ ['over','팬덤 대비 물량 과다 (최대)',-10,-30,0]
 ];
-const KEY='walletOpen.v1';
-let sel={type:0,rand:1,scar:1,price:1},sortBy='votes',items=[];
-
+const WD=Object.fromEntries(WDEF.map(r=>[r[0],r[2]]));
+const CDEF={type:'stick',pc:'1',sale:'limited',qty:3000,price:39000,cost:18000,fixed:9000000,pcCost:350,members:7,fans:12000,fee:15};
+let C={...CDEF},W={...WD},tab='wallet';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const short=(g,i)=>G[g].o[i].s||G[g].o[i].l;
+const n0=v=>Math.round(v).toLocaleString('ko-KR');
+const won=v=>n0(v)+'원';
+const krw=v=>{const a=Math.abs(v),s=v<0?'−':'';if(a>=1e8)return s+(a/1e8).toFixed(1)+'억';if(a>=1e4)return s+n0(a/1e4)+'만 원';return s+n0(a)+'원'};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function calc(s){
-  const [ty,ra,sc,pr]=[s.type,s.rand,s.scar,s.price];
-  const f={};
-  f['굿즈 종류']=G[0].o[ty].v-50;
-  f['랜덤 요소']=G[1].o[ra].v;
-  f['희소성']=G[2].o[sc].v;
-  let pv=G[3].o[pr].v;
-  if(ty===0&&pv<0)pv=Math.round(pv/2);          // 응원봉은 필수템: 가격 저항 절반
-  if(ra===3&&pr>=2)pv+=6;                        // 풀세트 확정은 고가를 납득시킴
-  if(ty===3&&pr===3)pv-=6;                       // 8만 원 키링은 무리
-  f['가격대']=pv;
-  let syn=0;
-  if((ra===0||ra===1)&&sc===2)syn+=6;            // 랜덤 + 선착순 = 다회차 구매
-  if(ty===1&&ra<2)syn+=5;                        // 바인더는 채워야 함
-  if(ty===2&&ra===2&&sc===0)syn-=8;              // 그냥 후드티
-  if(ty===0&&pr===0)syn-=10;                     // 1만 원 응원봉은 품질 의심
-  if(sc===0&&pr===3&&ty!==0)syn-=6;
-  f['궁합 보너스']=syn;
-  const p=Math.max(3,Math.min(99,50+Object.values(f).reduce((a,b)=>a+b,0)));
-  return {p,f};
+function model(c,w){
+ const T=TYPES[c.type],f=[];
+ const add=(pts,label,th,desc)=>f.push({pts,label,th,desc});
+ add(w['t_'+c.type],T.n,T.th,T.why);
+ const pcm={'0':['pc0','포카 없음','','굿즈 자체만 보고 판단'],'1':['pc1','랜덤 포카 1장','변동 보상','누가 나올지 기대감이 생김'],'2':['pc2','랜덤 포카 2장','변동 보상','최애를 뽑으려고 여러 개 삼'],full:['pcf','포카 풀세트','확실성 효과','랜덤 스트레스 없이 한 번에 완성']}[c.pc];
+ add(w[pcm[0]],pcm[1],pcm[2],pcm[3]);
+ const sm={always:['s_always','상시 판매','구매 연기','언제든 살 수 있어 미루다 안 삼'],period:['s_period','기간 한정','마감 효과','마감이 있어 빨리 결정함'],limited:['s_limit','수량 한정','희소성 · FOMO','놓칠까 봐 바로 결제함']}[c.sale];
+ add(w[sm[0]],sm[1],sm[2],sm[3]);
+ if(c.sale==='limited'&&c.qty>3000)add(w.dilute*Math.min(1,(c.qty-3000)/7000),'한정치고 물량 많음','희소성 약화',`${n0(c.qty)}개는 '한정'으로 안 느껴짐`);
+ const r=c.price/T.ref-1;
+ if(r>0.03)add(Math.max(-30,w.elast*r*10),`기준가보다 ${Math.round(r*100)}% 비쌈`,'준거가격',`보통 ${won(T.ref)} 정도라고 생각함`);
+ else if(r<-0.03)add(Math.min(10,w.cheap*-r*10),`기준가보다 ${Math.round(-r*100)}% 쌈`,'가성비',`보통 ${won(T.ref)}보다 저렴해 이득`);
+ if(c.price>=50000)add(w.resist,'5만 원 이상','가격 저항선','10~20대 팬 용돈으로 부담되는 가격');
+ if(c.price%10000===9000)add(w.charm,'x만 9천 원','단수 가격','앞자리가 낮아 보여 덜 비싸게 느낌');
+ const ratio=c.qty/Math.max(1,c.fans);
+ if(ratio>0.4)add(w.over*Math.min(1,(ratio-0.4)/0.8),'팬덤 대비 물량 많음','수요 포화',`팬 ${n0(c.fans)}명에 ${n0(c.qty)}개`);
+ const raw=w.base+f.reduce((s,x)=>s+x.pts,0);
+ return {f,prob:clamp(raw,2,97),raw};
+}
+function fin(c,prob){
+ const pcs=c.pc==='full'?c.members:+c.pc;
+ const disc=0.18*Math.log(c.qty/500)/Math.log(20);
+ const unit=(c.cost+pcs*c.pcCost)*(1-disc);
+ const net=c.price*(1-c.fee/100);
+ const total=unit*c.qty+c.fixed;
+ const bep=Math.ceil(total/net);
+ const sold=Math.round(prob/100*c.qty);
+ const profit=sold*net-total;
+ const margin=c.price-unit;
+ let risk='h';
+ if(profit>=0)risk=(sold-bep)/sold<0.2?'m':'s';
+ return {pcs,disc,unit,net,total,bep,sold,profit,margin,risk};
+}
+const RISK={s:['안전','#b6ff3b'],m:['보통','#ffd23f'],h:['위험','#ff4d5e']};
+
+function tw(el,to,fmt){
+ const from=el._v??to;el._v=to;
+ if(RM||from===to){el.textContent=fmt(to);return}
+ const t0=performance.now();cancelAnimationFrame(el._r);
+ const step=t=>{const k=Math.min(1,(t-t0)/450),e=1-(1-k)**3;el.textContent=fmt(from+(to-from)*e);if(k<1)el._r=requestAnimationFrame(step)};
+ el._r=requestAnimationFrame(step);
 }
 
-function speed(p,sc){
-  if(sc===0){
-    if(p>=80)return['재입고 무한 루프',  'var(--pink)'];
-    if(p>=62)return['스테디셀러 각','var(--cyan)'];
-    if(p>=45)return['느리지만 꾸준히','var(--dim)'];
-    return['악성 재고 주의','var(--warn)'];
-  }
-  if(p>=90)return['오픈 3분 컷','var(--pink)'];
-  if(p>=80)return['1시간 컷','var(--pink)'];
-  if(p>=68)return['당일 컷','var(--cyan)'];
-  if(p>=55)return['일주일 컷','var(--cyan)'];
-  if(p>=42)return[sc===1?'기간 끝날 때 겨우 완판':'한 달은 걸림','var(--dim)'];
-  return['악성 재고 주의','var(--warn)'];
+const seg=(id,name,obj)=>{$(id).innerHTML=Object.entries(obj).map(([k,v])=>`<label><input type="radio" name="${name}" id="${name}-${k}" value="${k}"><span>${typeof v==='string'?v:v.n}</span></label>`).join('')};
+seg('typeSeg','type',TYPES);seg('pcSeg','pc',PCS);seg('saleSeg','sale',SALES);
+$('wg').innerHTML=WDEF.map(([k,l,,a,b])=>`<div><div class="lab"><label for="w-${k}">${l}</label><output id="wo-${k}"></output></div><input type="range" id="w-${k}" min="${a}" max="${b}" step="1"></div>`).join('');
+const NUMS=['qty','price','cost','fixed','pcCost','members','fans','fee'];
+function syncUI(){
+ for(const k of['type','pc','sale'])$(k+'-'+C[k]).checked=true;
+ for(const k of NUMS)$(k).value=C[k];
+ for(const [k] of WDEF)$('w-'+k).value=W[k];
 }
-
-function quote(s,p){
-  const {type:ty,rand:ra,scar:sc,price:pr}=s;
-  const r=[
-    [ra===1&&sc===2,'랜덤 포카 2장에 수량 한정? 팬들 통장 잔고 녹아내립니다.'],
-    [ty===0&&pr===0,'1만 원대 응원봉이요? 팬들은 싸서 기뻐하기 전에 불량부터 걱정합니다.'],
-    [ty===0&&pr===3,'응원봉은 필수템이라 8만 원도 결제합니다. 대신 블루투스 연동 무조건 되게 해 주세요.'],
-    [ty===3&&pr===3,'8만 원짜리 키링 인형이면 인형이 직접 콘서트 와야 합니다.'],
-    [sc===0&&pr===3,'이 가격에 상시 판매면 창고 자리부터 확보하세요.'],
-    [ty===2&&ra===2&&sc===0,'이건 그냥 후드티네요. 멤버 손글씨 자수라도 넣읍시다.'],
-    [ty===1&&ra<2,'바인더를 샀으면 채워야죠. 이 조합은 다음 앨범까지 매출을 끌고 갑니다.'],
-    [ra===3&&pr>=2,'풀세트 확정이면 비싸도 납득합니다. 교환 장터가 조용해지는 건 덤이고요.'],
-    [ty===3&&pr===0&&sc>0,'가방마다 하나씩, 멤버별로 다 사는 조합입니다. 리오더 일정부터 잡아 두세요.'],
-    [ra===0&&sc===1,'랜덤 1장에 기간 한정, 무난하게 잘 나갑니다. 회의 시간 아끼고 이걸로 가죠.'],
-    [p>=85,'숫자가 이 정도면 서버 증설 요청서부터 올리세요.'],
-    [p>=65,'잘 팔립니다. 언박싱 콘텐츠 하나만 붙이면 더 갑니다.'],
-    [p>=45,'나쁘지 않은데 한 방이 없어요. 한정 요소를 하나 더 얹어 봅시다.'],
-    [true,'이대로 내면 재고 정리 세일 기획서를 미리 써야 합니다.']
-  ];
-  return r.find(x=>x[0])[1];
-}
-
-function autoName(s){return `${short(0,s.type)} / ${short(1,s.rand)} / ${short(2,s.scar)} / ${short(3,s.price)}`}
-
-/* panel */
-$('groups').innerHTML=G.map((g,gi)=>`<fieldset><legend>${g.t}</legend><div class="chips" role="radiogroup">${
-  g.o.map((o,oi)=>`<input type="radio" name="${g.k}" id="${g.k}-${oi}" value="${oi}"><label for="${g.k}-${oi}">${o.l}</label>`).join('')}</div></fieldset>`).join('');
-
-function syncRadios(){for(const g of G)$(`${g.k}-${sel[g.k]}`).checked=true}
-
-function render(){
-  const {p,f}=calc(sel);
-  const [sp,col]=speed(p,sel.scar);
-  $('pct').innerHTML=`${p}<small>%</small>`;
-  $('pct').style.color=p>=68?'var(--pink)':p>=45?'var(--cyan)':'var(--warn)';
-  const sEl=$('speed');sEl.textContent=sp;sEl.style.color=col;
-  $('quote').textContent=`“${quote(sel,p)}”`;
-  const h=180*p/100;
-  $('fill').setAttribute('y',214-h);$('fill').setAttribute('height',h);
-  $('halo').setAttribute('opacity',(.1+.9*p/100).toFixed(2));
-  $('btn').setAttribute('fill',p>=68?'#ff4fd8':'#150c24');
-  $('factors').innerHTML=Object.entries(f).map(([k,v])=>{
-    const w=Math.min(50,Math.abs(v)*1.6);
-    return `<div class="f"><span>${k}</span><span class="bar"><i style="${v<0?`right:50%;left:auto;background:var(--warn)`:`background:var(--cyan)`};width:${w}%"></i></span><b>${v>0?'+':''}${v}</b></div>`;
-  }).join('');
-}
-
-document.addEventListener('change',e=>{
-  const g=G.find(g=>g.k===e.target.name);
-  if(g){sel[g.k]=+e.target.value;render()}
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.name==='type'){C.type=t.value;C.cost=TYPES[t.value].cost;C.fixed=TYPES[t.value].fix;$('cost').value=C.cost;$('fixed').value=C.fixed}
+ else if(t.name==='pc'||t.name==='sale')C[t.name]=t.value;
+ else if(NUMS.includes(t.id)){const v=parseFloat(t.value);if(!isFinite(v))return;C[t.id]=v}
+ else if(t.id.startsWith('w-'))W[t.id.slice(2)]=+t.value;
+ else return;
+ update();
 });
+$('wReset').onclick=()=>{W={...WD};syncUI();update()};
 
-/* storage */
-function load(){
-  try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d))return d}catch(e){}
-  return null;
+function showTab(t){
+ tab=t;
+ document.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+ document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));
+ persist();
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.t)});
 
-items=load();
-if(!items){
-  items=[
-    {id:'s1',name:'투어 응원봉 2.0 (예시)',sel:{type:0,rand:2,scar:2,price:2},votes:5},
-    {id:'s2',name:'시즌그리팅 바인더 (예시)',sel:{type:1,rand:1,scar:1,price:1},votes:3},
-    {id:'s3',name:'멤버 후드티 (예시)',sel:{type:2,rand:2,scar:0,price:2},votes:1}
-  ];
-  save();
+function persist(){try{localStorage.setItem('md-sim',JSON.stringify({C,W,tab}))}catch(e){}}
+
+let best=0;
+function update(){
+ const m=model(C,W),F=fin(C,m.prob),p=m.prob;
+ $('qtyO').textContent=n0(C.qty)+'개';
+ $('priceO').textContent=won(C.price);
+ $('discO').textContent=`많이 만들수록 단가 할인: 지금 ${(F.disc*100).toFixed(1)}% (최대 18%)`;
+ for(const [k] of WDEF)$('wo-'+k).textContent=(W[k]>0?'+':'')+W[k];
+ $('wNote').textContent=Object.keys(WD).some(k=>W[k]!==WD[k])?'직접 바꾼 기준 사용 중':'';
+ const col=p<35?'#ff4d5e':p<60?'#ffd23f':'#b6ff3b';
+ $('garc').style.strokeDashoffset=100-p;$('garc').style.stroke=col;
+ tw($('gv'),p,v=>Math.round(v)+'%');
+ $('gl').textContent=p<35?'잘 안 팔려요':p<60?'고민하는 수준':'잘 팔려요';$('gl').style.color=col;
+ $('gsum').textContent=`기본 ${W.base}점에서 아래 이유로 더하고 뺐어요`;
+ $('reasons').innerHTML=m.f.map(x=>{const v=Math.round(x.pts),c=v>0?'u':v<0?'d':'z';return `<li><span class="pt ${c}">${v>0?'+':''}${v}</span><div><b>${x.label}</b><small>${x.th?`<em>${x.th}</em> · `:''}${esc(x.desc)}</small></div></li>`}).join('');
+ // finance
+ $('bepT').innerHTML=F.bep>C.qty?`다 팔아도 적자예요 — 본전까지 <i>${n0(F.bep)}개</i>가 필요해요`:`<i>${n0(F.bep)}개</i> 이상 팔면 본전이에요`;
+ const pct=v=>clamp(v/C.qty*100,0,100)+'%';
+ $('tf').style.width=pct(F.sold);$('tf').style.background=RISK[F.risk][1];
+ $('mkb').style.left=pct(F.bep);$('mkbT').textContent='본전 '+n0(F.bep);
+ $('mke').style.left=pct(F.sold);$('mkeT').textContent='예상 판매 '+n0(F.sold);
+ tw($('f1'),F.unit,won);$('f1s').textContent=`포카 ${F.pcs}장 포함`;
+ tw($('f3'),F.margin,won);$('f3s').textContent=`마진율 ${Math.round(F.margin/C.price*100)}%`;
+ tw($('f2'),F.total,krw);$('f2s').textContent=`${n0(C.qty)}개 + 초기비`;
+ const R=RISK[F.risk],left=C.qty-F.sold;
+ $('risk').className='risk '+F.risk;$('rk').textContent='재고 리스크 '+R[0];
+ $('rkt').textContent=F.risk==='h'?`예상 판매량이 본전에 못 미쳐요. 재고 ${n0(left)}개가 남을 수 있어요. 수량을 줄이거나 가격을 조정해 보세요.`:F.risk==='m'?`흑자지만 여유가 적어요. 재고 ${n0(left)}개가 남을 수 있어요.`:`예상보다 덜 팔려도 흑자예요. 남는 재고는 약 ${n0(left)}개.`;
+ // best price
+ let bp=[C.price,-Infinity];for(let x=10000;x<=100000;x+=1000){const c={...C,price:x},pr=fin(c,model(c,W).prob).profit;if(pr>bp[1])bp=[x,pr]}
+ best=bp[0];
+ $('recT').innerHTML=best===C.price?`지금 가격이 순수익이 가장 큰 가격이에요`:`<b>${won(best)}</b>에 팔면 순수익이 가장 커요 (${krw(bp[1])})`;
+ $('recB').style.display=best===C.price?'none':'';
+ // kpis
+ tw($('k1'),p,v=>Math.round(v)+'%');$('k1').style.color=col;
+ $('k2').textContent=n0(F.bep)+'개';
+ tw($('k3'),F.profit,krw);$('k3').style.color=F.profit>=0?'var(--lime)':'var(--red)';
+ $('k4').textContent=R[0];$('k4').style.color=R[1];
+ renderCands();persist();
+}
+$('recB').onclick=()=>{C.price=best;syncUI();update()};
+
+// ---------- candidates & votes ----------
+let cands=[],votes={},myId=null,db=null,mode='local',pending=false;
+const wilson=(y,n)=>{if(!n)return[0,0];const z=1.96,p=y/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,m=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return[Math.max(0,c-m),Math.min(1,c+m)]};
+function tally(c){
+ let y=c.sy||0,n=c.sn||0,my=null;
+ for(const [uid,v] of Object.entries(votes)){const x=v[c.id];if(x===1)y++;else if(x===0)n++;if(uid===myId)my=x??null}
+ return {y,n,t:y+n,my};
+}
+const cfgName=c=>`${TYPES[c.type]?.n||''} · ${won(c.price)}`;
+const cfgSub=c=>`포카 ${PCS[c.pc]||''} · ${SALES[c.sale]||''} · ${n0(c.qty)}개`;
+function renderCands(){
+ const L=$('list');
+ if(L.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'){pending=true;return}
+ pending=false;
+ const rows=cands.slice().sort((a,b)=>(b.at||0)-(a.at||0)).map(c=>{
+  const cf={...CDEF,...c.cfg},m=model(cf,W),F=fin(cf,m.prob),T=tally(c);
+  const real=T.t?T.y/T.t*100:null;
+  let vd=`<span class="mut">${T.t}표 · 10표부터 비교해요</span>`,ok=false;
+  if(T.t>=10){const [lo,hi]=wilson(T.y,T.t),d=real-m.prob;ok=m.prob/100>=lo&&m.prob/100<=hi;
+   vd=ok?`<span style="color:var(--lime)">예측과 비슷해요</span>`:d>0?`<span style="color:var(--amb)">실제 반응이 ${Math.round(d)}%p 더 좋아요</span>`:`<span style="color:var(--red)">실제 반응이 ${Math.round(-d)}%p 낮아요</span>`;}
+  return {c,cf,m,F,T,real,vd,ok};
+ });
+ L.innerHTML=rows.length?rows.map(({c,cf,m,T,real,vd})=>{const id=esc(c.id);return `<article class="card" data-id="${id}">
+  <div><h3>${esc(c.name||cfgName(cf))}</h3><p class="sub">${c.name?cfgName(cf)+' · ':''}${cfgSub(cf)}</p></div>
+  <div class="cb"><span>예측</span><div class="b"><i style="width:${m.prob}%;background:var(--pink)"></i></div><b>${Math.round(m.prob)}%</b></div>
+  <div class="cb"><span>실제 투표</span><div class="b"><i style="width:${real??0}%;background:var(--cyan)"></i></div><b>${real==null?'–':Math.round(real)+'%'}</b></div>
+  <p class="vd">${vd}</p>
+  <div class="vb"><button class="y ${T.my===1?'on':''}" data-v="1">살래요 ${T.y}</button><button class="n ${T.my===0?'on':''}" data-v="0">안 살래요 ${T.n}</button></div>
+  <details><summary>더보기</summary>
+   <p class="note">설문·현장에서 받은 표를 더할 수 있어요</p>
+   <div class="two"><div><label for="sy-${id}">살래요</label><input type="number" min="0" id="sy-${id}"></div><div><label for="sn-${id}">안 살래요</label><input type="number" min="0" id="sn-${id}"></div></div>
+   <div class="acts"><button class="add">표 더하기</button><button class="load">이 조합 불러오기</button><button class="del">삭제</button></div>
+  </details>
+ </article>`}).join(''):`<div class="empty">저장한 후보가 없어요.<br>왼쪽에서 조합을 고르고 <b style="color:var(--ink)">지금 조합 저장</b>을 누르세요.</div>`;
+ const ok=rows.filter(r=>r.T.t>=10);
+ if(ok.length){
+  const N=ok.reduce((s,r)=>s+r.T.t,0),bias=ok.reduce((s,r)=>s+(r.real-r.m.prob)*r.T.t,0)/N,hit=ok.filter(r=>r.ok).length;
+  const b=Math.round(bias);
+  $('cal').innerHTML=`<div><span>투표로 검증한 후보 ${ok.length}개 중 <b>${hit}개</b> 예측 적중 · 예측이 평균 <b>${Math.abs(b)}%p ${b>=0?'낮았어요':'높았어요'}</b></span>${b?`<button class="p" id="calib">예측에 반영하기</button>`:''}</div>`;
+  if(b)$('calib').onclick=()=>{W.base=clamp(W.base+b,0,60);syncUI();update()};
+ } else $('cal').innerHTML='';
+ L._rows=rows;
+}
+$('list').addEventListener('focusout',()=>setTimeout(()=>{if(pending)renderCands()},0));
+
+function saveLocal(){try{localStorage.setItem('md-cands',JSON.stringify(cands))}catch(e){}}
+$('save').onclick=async()=>{
+ const c={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:$('cname').value.trim().slice(0,40),cfg:{...C},sy:0,sn:0,at:Date.now()};
+ $('cname').value='';
+ if(mode==='db'){try{await db.doc('cands/'+c.id).set(c)}catch(e){status('저장하지 못했어요. 편집 권한이 필요할 수 있어요',false)}}
+ else{cands.push(c);saveLocal();renderCands()}
+};
+$('list').addEventListener('click',async e=>{
+ const b=e.target.closest('button'),card=e.target.closest('.card');if(!b||!card)return;
+ const id=card.dataset.id,c=cands.find(x=>x.id===id);if(!c)return;
+ if(b.classList.contains('load')){C={...CDEF,...c.cfg};syncUI();update();showTab('wallet');return}
+ if(b.classList.contains('del')){
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 삭제';return}
+  if(mode==='db'){try{await db.doc('cands/'+id).delete()}catch(er){status('삭제하지 못했어요',false)}}
+  else{cands=cands.filter(x=>x.id!==id);saveLocal();renderCands()}return}
+ if(b.classList.contains('add')){
+  const y=Math.max(0,parseInt($('sy-'+id).value)||0),n=Math.max(0,parseInt($('sn-'+id).value)||0);if(!y&&!n)return;
+  $('sy-'+id).value='';$('sn-'+id).value='';document.activeElement.blur();
+  if(mode==='db'){try{await db.doc('cands/'+id).update({sy:(c.sy||0)+y,sn:(c.sn||0)+n})}catch(er){status('표를 저장하지 못했어요',false)}}
+  else{c.sy=(c.sy||0)+y;c.sn=(c.sn||0)+n;saveLocal();renderCands()}return}
+ if(b.dataset.v!=null){
+  const v=+b.dataset.v;
+  if(mode==='db'){
+   const mine={...(votes[myId]||{})};if(mine[id]===v)delete mine[id];else mine[id]=v;
+   votes[myId]=mine;renderCands();
+   try{await db.doc('votes/'+myId).set({v:mine})}catch(er){status('투표를 저장하지 못했어요',false)}
+  } else {if(v)c.sy=(c.sy||0)+1;else c.sn=(c.sn||0)+1;saveLocal();renderCands()}
+ }
+});
+function status(t,on){$('st').className='st'+(on?' on':'');$('st').innerHTML='<i></i>'+esc(t)}
+const LOCAL='이 브라우저에만 저장돼요 · 버튼을 누를 때마다 1표씩 더해져요';
+async function connect(){
+ try{cands=JSON.parse(localStorage.getItem('md-cands')||'[]')}catch(e){cands=[]}
+ renderCands();
+ const to=setTimeout(()=>{if(mode!=='db')status(LOCAL,false)},10000);
+ try{
+  const [d,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
+  if(!d||!u)throw 0;
+  myId=await u.id();if(!myId)throw 0;
+  db=d;
+  d.collection('cands').onSnapshot(s=>{clearTimeout(to);mode='db';cands=s.docs.map(x=>({...x.data(),id:x.id}));status('팀 공유 중 · 한 사람당 후보마다 1표 (다시 누르면 취소)',true);renderCands()},()=>{clearTimeout(to);status(LOCAL,false)});
+  d.collection('votes').onSnapshot(s=>{const o={};for(const x of s.docs)o[x.id]=x.data().v||{};votes=o;renderCands()},()=>{});
+ }catch(e){clearTimeout(to);status(LOCAL,false)}
 }
 
-function renderList(){
-  const L=$('list');
-  if(!items.length){L.innerHTML='<li class="empty" style="display:block">아직 후보가 없어요. 위에서 조합을 고르고 “후보에 추가”를 눌러 보세요.</li>';return}
-  const rows=items.map(it=>({...it,p:calc(it.sel).p}));
-  rows.sort(sortBy==='votes'?(a,b)=>b.votes-a.votes||b.p-a.p:(a,b)=>b.p-a.p||b.votes-a.votes);
-  const max=Math.max(1,...rows.map(r=>r.votes));
-  L.innerHTML=rows.map((r,i)=>`<li class="${i===0&&(sortBy!=='votes'||r.votes>0)?'top':''}">
-    <span class="rank">${i+1}</span>
-    <div><div class="name">${esc(r.name)}</div><div class="meta">${esc(autoName(r.sel))}, 확률 ${r.p}%, ${esc(speed(r.p,r.sel.scar)[0])}</div></div>
-    <div class="acts"><button class="like" data-like="${esc(r.id)}" aria-label="${esc(r.name)} 좋아요, 현재 ${r.votes}표">♥ ${r.votes}</button><button class="del" data-del="${esc(r.id)}" aria-label="${esc(r.name)} 삭제">×</button></div>
-    <div class="votes" aria-hidden="true"><i style="width:${r.votes/max*100}%"></i></div>
-  </li>`).join('');
+function start(d){
+ let s=d&&d.C?d:null;
+ if(!s){try{s=JSON.parse(localStorage.getItem('md-sim')||'null')}catch(e){}}
+ if(s){C={...CDEF,...s.C};W={...WD,...s.W};if(['wallet','finance','vote'].includes(s.tab))tab=s.tab}
+ syncUI();showTab(tab);update();connect();
 }
-
-let toastT;
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1800)}
-
-$('add').addEventListener('click',()=>{
-  const n=$('cname').value.trim()||autoName(sel);
-  items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n,sel:{...sel},votes:0,at:Date.now()});
-  save();renderList();$('cname').value='';toast('후보에 추가했어요');
-});
-$('cname').addEventListener('keydown',e=>{if(e.key==='Enter')$('add').click()});
-
-$('list').addEventListener('click',e=>{
-  const lk=e.target.closest('[data-like]'),dl=e.target.closest('[data-del]');
-  if(lk){const it=items.find(x=>x.id===lk.dataset.like);if(!it)return;it.votes++;save();renderList();
-    const b=document.querySelector(`[data-like="${CSS.escape(it.id)}"]`);if(b){b.classList.add('pop');b.focus()}}
-  if(dl){const it=items.find(x=>x.id===dl.dataset.del);items=items.filter(x=>x!==it);save();renderList();if(it)toast(`“${it.name}” 삭제했어요`)}
-});
-
-let armed=false;
-$('clear').addEventListener('click',e=>{
-  if(!items.length)return;
-  if(!armed){armed=true;e.target.textContent='한 번 더 누르면 비워요';setTimeout(()=>{armed=false;e.target.textContent='전체 비우기'},3000);return}
-  armed=false;e.target.textContent='전체 비우기';items=[];save();renderList();toast('후보 리스트를 비웠어요');
-});
-$('sortBtn').addEventListener('click',e=>{
-  sortBy=sortBy==='votes'?'p':'votes';
-  e.target.textContent=sortBy==='votes'?'확률순으로 보기':'투표순으로 보기';renderList();
-});
-
-syncRadios();render();renderList();
+start(null);
 }
 </script>
 </body>
